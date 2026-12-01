@@ -1,0 +1,4 @@
+# Phase 1 setup
+PHP 8.x with mysqli/mysqlnd. Back up existing database; for fresh installs import database.sql first. Run database/migrations/001_initial_upgrade.sql once (MySQL DDL is not atomic). Copy config.sample.php to ignored config.php, configure database and a new random ADMS token. Use HTTPS; secure_cookie=false only for local HTTP testing. Create an account using php scripts/create-user.php USERNAME PIN employee (existing employee PIN required). Admin without PIN: use - admin. Open auth/login.php.
+Historical timestamps are not converted; set timezone to Asia/Jakarta if continuing existing WIB records. Historical source/type are inferred from legacy status. Legacy ADMS classification remains unchanged until attendance integration.
+WebAuthn credential table is preliminary; no biometric verification or web attendance is enabled yet. Add login rate limiting and protect legacy dashboard/export before public deployment. No physical ADMS testing performed.
