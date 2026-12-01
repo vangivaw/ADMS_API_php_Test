@@ -6,3 +6,5 @@ config.php
 Thumbs.db
 .vscode/
 .idea/
+/vendor/
+.env
