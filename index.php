@@ -1,5 +1,9 @@
 <?php
-require_once 'koneksi.php';
+require_once __DIR__.'/koneksi.php';
+require_once __DIR__.'/services/AuthService.php';
+$user=currentUser($conn);
+if (!$user) { header('Location: auth/login.php'); exit; }
+if ($user['role']!=='admin') { http_response_code(403); exit('Akses admin diperlukan.'); }
 
 $hari_ini   = date('Y-m-d');
 $awal_bulan = date('Y-m-01');
