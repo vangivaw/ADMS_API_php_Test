@@ -2,11 +2,11 @@
 require_once 'koneksi.php';
 
 // Token keamanan rahasia (samakan dengan pengaturan di mesin/middleware)
-define('API_TOKEN', 'PERCETAKAN_SECRET_2026');
+define('API_TOKEN', $config['api_token']);
 
 // 1. Validasi Token Otentikasi
 $token_masuk = $_GET['token'] ?? $_SERVER['HTTP_X_API_TOKEN'] ?? '';
-if ($token_masuk !== API_TOKEN) {
+if (API_TOKEN === '' || !is_string($token_masuk) || !hash_equals(API_TOKEN, $token_masuk)) {
     http_response_code(401);
     header('Content-Type: application/json');
     echo json_encode(['status' => 'error', 'message' => 'Unauthorized: Token tidak valid']);
@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     $berhasil = 0;
-    $stmt = mysqli_prepare($conn, "INSERT INTO log_absensi (pin, waktu_scan, status, metode) VALUES (?, ?, ?, ?)");
+    $stmt = mysqli_prepare($conn, "INSERT INTO log_absensi (pin, waktu_scan, status, metode, attendance_type) VALUES (?, ?, ?, ?, ?)");
 
     foreach ($records as $row) {
         $pin = $row['pin'];
@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $jam = date('H:i:s', strtotime($waktu));
 
         // Penentuan Status Kehadiran (Aturan jam masuk standar 08:00 WIB)
-        if ($row['kode_status'] === '1' || $jam >= '15:00:00') {
+        if ((string)$row['kode_status'] === '1' || $jam >= '15:00:00') {
             $status = 'PULANG';
         } elseif ($jam > '08:00:00') {
             $status = 'TERLAMBAT';
@@ -71,7 +71,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Mapping metode verifikasi mesin
         $metode = ($row['kode_verif'] == 15) ? 'Wajah' : (($row['kode_verif'] == 4) ? 'Kartu RFID' : 'Sidik Jari');
 
-        mysqli_stmt_bind_param($stmt, "ssss", $pin, $waktu, $status, $metode);
+        $type = $status === 'PULANG' ? 'CHECK_OUT' : 'CHECK_IN';
+        mysqli_stmt_bind_param($stmt, "sssss", $pin, $waktu, $status, $metode, $type);
         if (mysqli_stmt_execute($stmt)) {
             $berhasil++;
         }
