@@ -16,9 +16,9 @@ CREATE TABLE log_absensi (
     status ENUM('MASUK', 'TERLAMBAT', 'PULANG') NOT NULL,
     metode VARCHAR(30) DEFAULT 'Sidik Jari',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    INDEX (waktu_scan),
-    INDEX (pin)
-);
+    UNIQUE KEY unique_scan (pin, waktu_scan),
+    INDEX (waktu_scan)
+) ENGINE=InnoDB;
 
 -- Data Contoh Karyawan Percetakan
 INSERT INTO karyawan (pin, nama, divisi) VALUES

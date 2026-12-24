@@ -2,6 +2,18 @@
 
 Seluruh perubahan penting pada proyek **Sistem Monitoring Absensi ADMS** didokumentasikan pada file ini.
 
+## [1.2.0] - 2026-12-24
+
+### Fixed
+- Pencegahan log absensi ganda berdasarkan PIN dan waktu scan; pengiriman ulang valid tetap mendapat ACK `OK`.
+- Validasi PIN, tanggal/waktu, dan format JSON/ATTLOG; payload invalid menerima HTTP 422 tanpa penyimpanan.
+- Transaksi batch dan respons HTTP 500 apabila penyimpanan gagal.
+- Token API tidak lagi hardcoded; gunakan config.php privat atau environment ADMS_API_TOKEN. Token lama perlu diganti.
+
+### Added
+- Migrasi database lama: arsip duplikat identik dan unique constraint.
+- Panduan upgrade dan skenario uji ulang. Perangkat fisik belum diuji.
+
 ## [1.1.0] - 2026-11-27
 
 ### Added
